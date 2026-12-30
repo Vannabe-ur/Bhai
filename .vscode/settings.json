@@ -1,3 +1,4 @@
 {
-    "Odoo.selectedProfile": "Disabled"
+    "Odoo.selectedProfile": "Disabled",
+    "python.terminal.useEnvFile": true
 }

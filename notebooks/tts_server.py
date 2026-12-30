@@ -57,13 +57,13 @@ BASE_DIR       = Path(__file__).parent
 VOICE_DIR      = BASE_DIR / "voice"
 DATASET_DIR    = VOICE_DIR / "dataset"
 # Try merged sample first, fall back to single sample
-SAMPLE_PATH    = DATASET_DIR / "irrfan_merged.wav" if (DATASET_DIR / "irrfan_merged.wav").exists() else VOICE_DIR / "irrfan_sample1.wav"
+SAMPLE_PATH    = DATASET_DIR / "voice_sample.wav" if (DATASET_DIR / "voice_sample.wav").exists() else VOICE_DIR / "voice_sample1.wav"
 EMBEDDING_PATH = VOICE_DIR / "saved_model" / "speaker_embedding.pkl"
 
 
 # Fallback to individual sample
 if not SAMPLE_PATH.exists():
-    for fallback in ["irrfan_sample1.wav", "irrfan_sample2.wav", "irrfan_sample3.wav"]:
+    for fallback in ["voice_sample1.wav", "voice_sample2.wav", "voice_sample3.wav"]:
         candidate = DATASET_DIR / fallback
         if candidate.exists():
             SAMPLE_PATH = candidate
@@ -142,7 +142,7 @@ def load_model() -> None:
 
         else:
             print("⚠  No voice sample or embedding found.")
-            print(f"   Put irrfan_sample.wav in: {VOICE_DIR}")
+            print(f"   Put voice_sample.wav in: {VOICE_DIR}")
             print("   TTS will use XTTS default voice until a sample is provided.")
 
         _model_ready = True

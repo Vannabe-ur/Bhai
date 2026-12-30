@@ -16,7 +16,7 @@ pywebview
 # Install separately if you want voice cloning:
 #   pip install TTS
 # Requires ~4GB disk + CUDA recommended but CPU works
-# Drop a 10-30s WAV file of Irrfan's voice in:
-#   voice/irrfan_sample.wav
+# Drop a 10-30s WAV voice sample in:
+#   voice/voice_sample.wav
 
 pywebview>=5.0
