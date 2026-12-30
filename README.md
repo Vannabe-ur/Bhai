@@ -16,7 +16,7 @@ bhai-irrfan/
 │   ├── google_credentials.json   ← Download from Google Cloud Console
 │   └── token.pickle         ← Auto-generated after first auth
 ├── voice/
-│   └── irrfan_sample.wav    ← Drop 10–30s WAV here for voice cloning
+│   └── voice_sample.wav     ← Drop 10–30s WAV here for voice cloning
 ├── data/
 │   └── tasks.json           ← Auto-saved tasks
 ├── notebooks/
@@ -51,7 +51,7 @@ bhai-irrfan/
 
 ### Step 3 — Voice cloning (optional)
 1. Record a 10–30 second clean WAV of the voice you want
-2. Name it `irrfan_sample.wav`
+2. Name it `voice_sample.wav`
 3. Place it in the `voice/` folder or upload it from the HUD with **TRAIN VOICE**
 4. Install Coqui TTS: `pip install TTS`
 5. Restart the server — Irrfan will now speak in that voice

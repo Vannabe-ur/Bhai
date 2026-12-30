@@ -29,7 +29,7 @@ class Api:
         """Called from JS when content height changes"""
         if self._window:
             new_height = max(300, min(int(height) + 2, 1000))
-            self._window.resize(420, new_height)
+            self._window.resize(400, new_height)
 
     def quit(self):
         """Close the desktop window; launcher cleanup terminates its services."""
@@ -181,7 +181,7 @@ def main() -> None:
             window = webview.create_window(
                 "Bhai Irrfan",
                 URL,
-                width=420,
+                width=400,
                 height=500,
                 resizable=False,
                 frameless=True,
@@ -195,7 +195,7 @@ def main() -> None:
                 window = webview.create_window(
                     "Bhai Irrfan",
                     URL,
-                    width=420,
+                    width=400,
                     height=600,
                     resizable=False,
                     frameless=True,
@@ -203,7 +203,7 @@ def main() -> None:
             except TypeError:
                 window = webview.create_window(
                     "Bhai Irrfan", URL,
-                    width=420, height=500,
+                    width=400, height=500,
                 )
                 
         api.set_window(window)

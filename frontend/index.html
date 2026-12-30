@@ -4,7 +4,7 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>Bhai Irrfan</title>
-<link rel="stylesheet" href="Style.css"/>
+<link rel="stylesheet" href="Style.css?v=2"/>
 </head>
 <body>
 
@@ -110,6 +110,7 @@ const startTime = Date.now();
 let tasks = [];
 let chatHistory = [];
 let currentAudio = null;
+let currentUtterance = null;
 let volume = 0.85;
 let voiceCloneReady = false;
 
@@ -152,6 +153,8 @@ document.addEventListener('mouseup', () => { drag = false; });
 // ── Volume ───────────────────────────────────────────────────
 document.getElementById('vol-sl').addEventListener('input', e => {
   volume = parseFloat(e.target.value);
+  if (currentAudio) currentAudio.volume = volume;
+  if (currentUtterance) currentUtterance.volume = volume;
   document.getElementById('vol-val').textContent = Math.round(volume * 100) + '%';
 });
 
@@ -366,33 +369,41 @@ function getMessageType(text) {
 }
 
 async function speakInChunks(fullText) {
-  const sentences = fullText.split(/(?<=[.!?])\s+/).filter(s => s.trim().length > 0);
-  if (sentences.length === 0) return;
+  const text = fullText.trim();
+  if (!text) return;
   document.getElementById('fvoice').textContent = 'VOICE: GENERATING...';
 
-  const audioPromises = sentences.map(sentence =>
-    fetch(API + '/speak', {
+  try {
+    // Generate the whole reply in one XTTS pass to avoid gaps between sentences.
+    const r = await fetch(API + '/speak', {
       method: 'POST', headers: {'Content-Type':'application/json'},
-      body: JSON.stringify({ text: sentence, message_type: getMessageType(sentence) })
-    })
-    .then(r => r.ok ? r.blob() : null)
-    .then(blob => blob ? URL.createObjectURL(blob) : null)
-    .catch(() => null)
-  );
-
-  for (const audioPromise of audioPromises) {
-    const url = await audioPromise;
-    if (!url) continue;
-    await new Promise(resolve => {
-      if (currentAudio) { currentAudio.pause(); URL.revokeObjectURL(currentAudio.src); }
-      currentAudio = new Audio(url);
-      currentAudio.volume = volume;
-      currentAudio.onended = () => { URL.revokeObjectURL(url); resolve(); };
-      currentAudio.onerror = () => resolve();
-      currentAudio.play();
+      body: JSON.stringify({ text, message_type: getMessageType(text) })
     });
+    if (!r.ok) throw new Error('TTS fail');
+
+    const url = URL.createObjectURL(await r.blob());
+    if (currentAudio) {
+      currentAudio.pause();
+      URL.revokeObjectURL(currentAudio.src);
+    }
+    currentAudio = new Audio(url);
+    currentAudio.volume = volume;
+    await new Promise((resolve, reject) => {
+      currentAudio.onended = () => { URL.revokeObjectURL(url); resolve(); };
+      currentAudio.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Audio playback failed')); };
+      currentAudio.play().catch(reject);
+    });
+  } catch(e) {
+    if (window.speechSynthesis) {
+      const u = new SpeechSynthesisUtterance(text);
+      u.rate = 0.92; u.pitch = 0.8; u.volume = volume;
+      currentUtterance = u;
+      u.onend = u.onerror = () => { if (currentUtterance === u) currentUtterance = null; };
+      speechSynthesis.speak(u);
+    }
+  } finally {
+    document.getElementById('fvoice').textContent = voiceCloneReady ? 'VOICE: READY' : 'VOICE: NEED SAMPLE';
   }
-  document.getElementById('fvoice').textContent = voiceCloneReady ? 'VOICE: READY' : 'VOICE: NEED SAMPLE';
 }
 
 async function speak(text) {
@@ -412,6 +423,8 @@ async function speak(text) {
     if (window.speechSynthesis) {
       const u = new SpeechSynthesisUtterance(text);
       u.rate = 0.92; u.pitch = 0.8; u.volume = volume;
+      currentUtterance = u;
+      u.onend = u.onerror = () => { if (currentUtterance === u) currentUtterance = null; };
       speechSynthesis.speak(u);
     }
   }

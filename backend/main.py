@@ -32,8 +32,8 @@ from google.genai import types
 
 # ── Ollama ─────────────────────────────────────────────
 AI_PROVIDER = os.getenv("AI_PROVIDER", "ollama")
-OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "qwen2.5:1.5b")
-OLLAMA_URL = "http://localhost:11434"
+OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "qwen3.5:4b")
+OLLAMA_URL = "http://127.0.0.1:11434"
 
 # ── TTS microservice client ───────────────────────────────────
 import httpx
@@ -422,7 +422,12 @@ async def _chat_ollama(req: ChatMessage, system_prompt: str, calendar_events=Non
                     "model":    OLLAMA_MODEL,
                     "messages": messages,
                     "stream":   False,
+                    # This machine's Ollama GPU runner returns Compute error;
+                    # Qwen works on CPU, and think=false keeps output in content.
+                    "think":    False,
                     "options": {
+                        "num_gpu":     0,
+                        "num_ctx":     4096,
                         "temperature": 0.8,
                         "num_predict": 100,   # short replies for TTS speed
                         "top_k":       40,
