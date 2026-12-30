@@ -1,4 +1,4 @@
-# BHAI IRRFAN — Local AI Task Agent
+# BHAI — Local AI Task Agent
 > Draggable terminal HUD · Real-time clock · Google Calendar · AI voice agent · Deadline alerts
 
 ---
@@ -6,7 +6,7 @@
 ## 📁 Project Structure
 
 ```
-bhai-irrfan/
+bhai/
 ├── backend/
 │   └── main.py              ← FastAPI server (tasks, AI, TTS, calendar)
 ├── frontend/
